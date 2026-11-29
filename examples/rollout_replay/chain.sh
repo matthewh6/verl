@@ -12,7 +12,7 @@ say() { echo "$(date +%F_%T) $*" | tee -a $R/chain.log; }
 ev() {  # ev <group> <step> <ckpt dir>
   [ -f $R/evals/$1/step_$(printf %04d $2).json ] && return 0
   bash $H/wait_gpu.sh; mkdir -p $R/evals/$1
-  $PY $H/eval_ckpt.py --ckpt $3 --out $R/evals/$1/step_$(printf %04d $2).json --n $N --mem $EMEM --val $D/val.parquet --project $P > $R/evals/$1/log_$2.txt 2>&1 || say "EVAL FAILED $1 $2"
+  $PY $H/eval_ckpt.py --ckpt $3 --out $R/evals/$1/step_$(printf %04d $2).json --n $N --mem $EMEM --val $D/val.parquet --project $P ${TC_REWARD:+--reward $TC_REWARD} --max-tokens ${TC_RESP:-400} > $R/evals/$1/log_$2.txt 2>&1 || say "EVAL FAILED $1 $2"
 }
 student() {  # student <name> <save-at list> <replay_train args...>
   local name=$1 saves=$2; shift 2
